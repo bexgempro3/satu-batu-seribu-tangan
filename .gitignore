@@ -2,4 +2,5 @@ node_modules/
 out/
 audio/sfx/
 audio/mix.wav
+audio/.*-cache.json
 .DS_Store

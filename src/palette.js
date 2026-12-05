@@ -177,12 +177,12 @@ function blendMoods(a, b, k) {
 }
 
 export function getMoodAt(t) {
-  if (t < 11.5) return blendMoods(MOODS[0], MOODS[1], clamp(t / 11.5) * 0.18);
-  if (t < 23.5) return blendMoods(MOODS[1], MOODS[2], clamp((t - 11.5) / 12.0) * 0.16);
-  if (t < 37.5) return blendMoods(MOODS[2], MOODS[3], clamp((t - 23.5) / 14.0) * 0.16);
-  if (t < 48.5) return blendMoods(MOODS[3], MOODS[4], clamp((t - 37.5) / 11.0) * 0.55);
-  if (t < 59.0) return blendMoods(MOODS[4], MOODS[5], clamp((t - 48.5) / 10.5) * 0.14);
-  const duskU = clamp((t - 59.0) / 13.0);
-  const k = 0.14 + 0.86 * Math.pow(duskU, 0.85);
+  if (t < 17.6) return blendMoods(MOODS[0], MOODS[1], clamp(t / 17.6) * 0.18);
+  if (t < 30.2) return blendMoods(MOODS[1], MOODS[2], clamp((t - 17.6) / 12.6) * 0.16);
+  if (t < 45.4) return blendMoods(MOODS[2], MOODS[3], clamp((t - 30.2) / 15.2) * 0.16);
+  if (t < 59.1) return blendMoods(MOODS[3], MOODS[4], clamp((t - 45.4) / 13.7) * 0.55);
+  if (t < 71.75) return blendMoods(MOODS[4], MOODS[5], clamp((t - 59.1) / 12.65) * 0.14);
+  const duskU = clamp((t - 71.75) / 20.25);
+  const k = 0.14 + 0.86 * Math.pow(duskU, 0.82);
   return blendMoods(MOODS[4], MOODS[5], k);
 }

@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 export const WIDTH = 1280;
 export const HEIGHT = 720;
-export const DUR = 72.0;
+export const DUR = 92.0;
 
 /** Deterministic PRNG (Mulberry32) */
 export function mulberry32(seed) {

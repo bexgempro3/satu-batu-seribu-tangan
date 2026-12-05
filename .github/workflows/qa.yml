@@ -34,16 +34,16 @@ jobs:
         run: npx playwright-core install-deps chromium-headless-shell
       - name: Render Look-Dev full-res style frames
         run: |
-          node scripts/still.mjs . 3.8 16.5 25.4 28.5 43.0 53.8 55.7 69.5 \
+          node scripts/still.mjs . 9.2 13.0 21.0 36.5 40.8 53.0 66.2 67.4 89.5 \
             --size 1280x720 --angle swiftshader --out out/lookdev
-      - name: Render Contact Sheets (6 acts + 2 motion bursts)
+      - name: Render Contact Sheets (VTT sync across 6 acts + 2 motion bursts)
         if: inputs.mode != 'lookdev'
         run: |
-          node scripts/still.mjs . 2.5 9.8 17.5 29.0 43.5 55.7 61.5 69.5 \
+          node scripts/still.mjs . 9.2 13.0 21.0 36.5 40.8 53.0 67.4 89.5 \
             --size 1280x720 --scale 0.5 --cols 4 --angle swiftshader --sheet out/qa/contact-scenes.jpg
-          node scripts/still.mjs . --range 27.6:29.6:0.4 \
+          node scripts/still.mjs . --range 39.8:41.8:0.4 \
             --size 1280x720 --scale 0.5 --cols 3 --angle swiftshader --sheet out/qa/contact-motion-ramp.jpg
-          node scripts/still.mjs . --range 54.4:56.4:0.4 \
+          node scripts/still.mjs . --range 66.0:68.0:0.4 \
             --size 1280x720 --scale 0.5 --cols 3 --angle swiftshader --sheet out/qa/contact-motion-seat.jpg
       - name: Upload QA images
         uses: actions/upload-artifact@v4

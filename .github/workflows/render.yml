@@ -58,7 +58,7 @@ jobs:
       - name: Render chunk ${{ matrix.chunk }}
         run: |
           CHUNK=${{ matrix.chunk }}
-          PER_CHUNK=108
+          PER_CHUNK=138
           START=$((CHUNK * PER_CHUNK))
           END=$(((CHUNK + 1) * PER_CHUNK))
           PAD=$(printf "%02d" "$CHUNK")

@@ -402,17 +402,17 @@ export function createPainter2D(canvas, textures) {
     return { hx: nearArm.hx, hy: nearArm.hy, shX, shY, headX, headY, scale: p.scale, H };
   }
 
-  /** Draw Act 1 Bronze Chisel + Swinging Acacia Mallet + Limestone Dust/Chip Bursts (fades cleanly after t=4.55s!) */
-  function drawQuarryChiselAction(camera, mood, t, chiselWorld, malletSwing, strikeTimes) {
+  /** Draw Act 1 Bronze Chisel + Swinging Acacia Mallet + Limestone Dust/Chip Bursts */
+  function drawQuarryChiselAction(camera, mood, t, chiselWorld, malletSwing, strikeTimes, toolFadeEnd = 9.95) {
     const tip = project3D(camera, chiselWorld.x, chiselWorld.y, chiselWorld.z);
     if (!tip.visible) return;
 
     ctx.save();
     ctx.lineCap = "round";
 
-    // Only show bronze chisel & mallet during cleaving phase (0.0 -> 4.55s; NO floating chisel after block moves!)
-    if (t < 4.55) {
-      const toolAlpha = 1 - smoothstep(4.05, 4.55, t);
+    // Show bronze chisel & mallet across all cleaving strikes, then fade out cleanly before foreman enters!
+    if (t < toolFadeEnd) {
+      const toolAlpha = 1 - smoothstep(toolFadeEnd - 0.5, toolFadeEnd, t);
       ctx.globalAlpha = toolAlpha;
 
       const chLen = tip.scale * 0.34;
@@ -1012,9 +1012,9 @@ export function createPainter2D(canvas, textures) {
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
     }
 
-    // Quiet Opening Title (0.65s -> 4.25s) with crisp legibility
-    if (t > 0.65 && t < 4.25) {
-      const a = smoothstep(0.65, 1.5, t) * (1 - smoothstep(3.25, 4.25, t));
+    // Quiet Opening Title (0.55s -> 4.35s) with crisp legibility
+    if (t > 0.55 && t < 4.35) {
+      const a = smoothstep(0.55, 1.4, t) * (1 - smoothstep(3.35, 4.35, t));
       ctx.save();
       ctx.globalAlpha = a * 0.96;
       ctx.textAlign = "left";
@@ -1024,15 +1024,15 @@ export function createPainter2D(canvas, textures) {
       ctx.font = '600 32px "Cinzel", Georgia, serif';
       ctx.fillText("SATU BATU, SERIBU TANGAN", 64, 92);
       ctx.fillStyle = "rgba(240, 202, 136, 0.90)";
-      ctx.fillRect(64, 106, 134 * smoothstep(0.9, 1.9, t), 1.6);
+      ctx.fillRect(64, 106, 134 * smoothstep(0.8, 1.8, t), 1.6);
       ctx.restore();
     }
 
-    // Quiet Poetic Closing Title cleanly framed in calm twilight sky well ABOVE the pyramid peak!
-    if (t > 67.8) {
-      const a = smoothstep(67.8, 69.5, t);
+    // Quiet Poetic Closing Title cleanly framed in calm twilight sky well ABOVE the pyramid peak (86.8s -> 92.0s)
+    if (t > 86.8) {
+      const a = smoothstep(86.8, 88.6, t);
       ctx.save();
-      ctx.globalAlpha = a * 0.94;
+      ctx.globalAlpha = a * 0.95;
       ctx.textAlign = "center";
       ctx.fillStyle = "#F7E9CF";
       ctx.shadowColor = "rgba(8, 10, 22, 0.85)";
@@ -1040,11 +1040,56 @@ export function createPainter2D(canvas, textures) {
       ctx.font = '600 32px "Cinzel", Georgia, serif';
       ctx.fillText("SATU BATU, SERIBU TANGAN", WIDTH * 0.5, 86);
       ctx.fillStyle = "rgba(244, 197, 98, 0.82)";
-      const ruleW = 140 * smoothstep(68.2, 69.8, t);
+      const ruleW = 144 * smoothstep(87.2, 89.0, t);
       ctx.fillRect(WIDTH * 0.5 - ruleW * 0.5, 102, ruleW, 1.5);
       ctx.restore();
     }
 
+    ctx.restore();
+  }
+
+  /** Draw crisp cinematic burned-in subtitle strictly locked to parsed audio/subtitles.vtt cues */
+  function drawSubtitle(t, cues) {
+    if (!cues || !cues.length) return;
+    let active = null;
+    for (let i = 0; i < cues.length; i++) {
+      if (t >= cues[i].start && t <= cues[i].end) {
+        active = cues[i];
+        break;
+      }
+    }
+    if (!active) return;
+
+    const fadeIn = smoothstep(active.start, active.start + 0.12, t);
+    const fadeOut = 1 - smoothstep(active.end - 0.12, active.end, t);
+    const alpha = clamp(Math.min(fadeIn, fadeOut));
+    if (alpha <= 0.01) return;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = '500 23px Georgia, "Times New Roman", serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const text = active.text;
+    const metrics = ctx.measureText(text);
+    const padX = 24;
+    const boxW = Math.min(WIDTH - 120, metrics.width + padX * 2);
+    const boxH = 42;
+    const cx = WIDTH * 0.5;
+    const cy = HEIGHT - 50;
+
+    // Subtle dark warm umber translucent ribbon for crisp contrast over sand or twilight
+    ctx.fillStyle = "rgba(20, 15, 12, 0.56)";
+    ctx.beginPath();
+    ctx.roundRect(cx - boxW * 0.5, cy - boxH * 0.5, boxW, boxH, 8);
+    ctx.fill();
+
+    // Warm ivory subtitle text with soft shadow
+    ctx.fillStyle = "#FBF2DF";
+    ctx.shadowColor = "rgba(10, 8, 6, 0.85)";
+    ctx.shadowBlur = 8;
+    ctx.fillText(text, cx, cy + 1);
     ctx.restore();
   }
 
@@ -1065,5 +1110,6 @@ export function createPainter2D(canvas, textures) {
     drawAmbientDust,
     drawDuskGlows,
     drawCinematicFinish,
+    drawSubtitle,
   };
 }

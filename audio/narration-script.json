@@ -1,0 +1,30 @@
+{
+  "voice": "Gacrux",
+  "defaultStyle": "warm, unhurried, reflective documentary narrator",
+  "scenes": [
+    {
+      "text": "Sebelum menjulang menyentuh langit, keabadian dimulai dari satu celah kecil di tebing kapur. <short pause> Satu tebasan pahat. Satu goresan merah, tanda para perajin yang namanya tak pernah dicatat sejarah.",
+      "style": "quiet, reverent dawn narration"
+    },
+    {
+      "text": "Dari tebing Tura, batu putih itu menyeberangi Sungai Nil yang tenang. <short pause> Di atas arus pagi, beratnya terasa seperti doa yang melaju pelan menuju dataran Giza.",
+      "style": "calm, flowing, serene narration"
+    },
+    {
+      "text": "Di bawah terik matahari, pasir kering menolak beban. <short pause> Namun siraman air mengubah segalanya. Pasir memadat, tali menegang, dan seribu langkah bergerak dalam satu napas.",
+      "style": "grounded, steady, resolute narration"
+    },
+    {
+      "text": "Langkah demi langkah, batu itu merangkak naik bersama ribuan saudaranya. <short pause> Bukan karena keajaiban yang tak masuk akal, melainkan kesabaran manusia yang diulang hari demi hari.",
+      "style": "expansive, admiring, warm narration"
+    },
+    {
+      "text": "Hingga di ketinggian yang disapu angin gurun, ruang terakhir itu menunggu. <short pause> Sedikit lagi. <long pause> Tanda merah itu pun hilang di dalam sambungan, terkunci selamanya.",
+      "style": "intimate, hushed, dramatic pause narration"
+    },
+    {
+      "text": "Batu ini hanyalah satu dari dua juta lebih yang berdiri di sana. <short pause> Tangan-tangan yang mengangkatnya telah lama tiada, namun karya mereka tetap memantulkan cahaya senja.",
+      "style": "deeply moving, peaceful, timeless closing narration"
+    }
+  ]
+}

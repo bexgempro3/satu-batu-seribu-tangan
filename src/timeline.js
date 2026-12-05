@@ -389,11 +389,11 @@ export function createTimeline(world, painter, textures) {
     }
     painter.drawHempRope(backRopePts, ropeTension, t, 3.4);
 
-    // 2. Water-Pourer positioned prominently right beside front bow (unobstructed!) pouring glistening water onto dry sand!
-    const pourerLx = sledgeLocalX + 1.75;
-    const pourerW = rampToWorld(pourerLx, 0.0, 0.92);
-    const splashW = rampToWorld(sledgeLocalX + 2.55, 0.04, 0.15);
-    const pourHandW = rampToWorld(pourerLx + 0.38, 0.92 - pourActive * 0.12, 0.55);
+    // 2. Water-Pourer crouched ahead of the curved runners (leaving hero block's red-ochre mark 100% clear!)
+    const pourerLx = sledgeLocalX + 2.35;
+    const pourerW = rampToWorld(pourerLx, 0.0, 0.68);
+    const splashW = rampToWorld(sledgeLocalX + 2.95, 0.04, 0.08);
+    const pourHandW = rampToWorld(pourerLx + 0.36, 0.82 - pourActive * 0.10, 0.36);
     const pourHandP = project3D(camera, pourHandW.x, pourHandW.y, pourHandW.z);
 
     const pourWorker = painter.drawWorker(camera, mood, {
@@ -603,26 +603,26 @@ export function createTimeline(world, painter, textures) {
     const activeStrain = Math.max(strain1, strain2);
     const afterSeat = smoothstep(55.7, 57.2, t);
 
-    // Lever wedged cleanly beneath bottom-left heel of hero block, extending UP-AND-LEFT into the two masons' hands!
+    // Lever wedged cleanly beneath bottom-left heel of hero block, extending UP-AND-LEFT cleanly into masons' outstretched hands!
     const blockLeftX = blockX - HERO_W * 0.5;
     const leverTipWorld = { x: blockLeftX + 0.02, y: 0.10, z: 0.55 };
     const leverHandWorld = {
-      x: blockLeftX - 0.92 + activeStrain * 0.26,
-      y: 1.32 - activeStrain * 0.32 - afterSeat * 0.42,
-      z: 0.62,
+      x: blockLeftX - 0.66 + activeStrain * 0.16,
+      y: 1.12 - activeStrain * 0.24 - afterSeat * 0.36,
+      z: 0.64,
     };
     const lhp = project3D(camera, leverHandWorld.x, leverHandWorld.y, leverHandWorld.z);
 
-    // Both masons positioned 100% cleanly on the visible left terrace deck (ZERO clipping over stone block!)
+    // Two distinct masons spaced cleanly on left terrace deck, extending arms forward onto the slanted pry-lever!
     painter.drawWorker(camera, mood, {
-      wx: blockLeftX - 1.55 - afterSeat * 0.20,
+      wx: blockLeftX - 1.78 - afterSeat * 0.18,
       wy: 0.0,
-      wz: 0.25,
+      wz: 0.32,
       facing: 1,
-      lean: lerp(0.18 + activeStrain * 0.38, 0.04, afterSeat),
-      crouch: activeStrain * 0.20,
-      stride: 0.42,
-      handTarget: afterSeat < 0.5 ? { x: lhp.x - 22, y: lhp.y - 12 } : null,
+      lean: lerp(0.24 + activeStrain * 0.32, 0.04, afterSeat),
+      crouch: activeStrain * 0.18,
+      stride: 0.45,
+      handTarget: afterSeat < 0.5 ? { x: lhp.x - 36, y: lhp.y - 24 } : null,
       wipeBrow: smoothstep(56.6, 58.2, t),
       hasHeadcloth: false,
       wind: t * 1.2,
@@ -644,12 +644,12 @@ export function createTimeline(world, painter, textures) {
         : null;
 
     painter.drawWorker(camera, mood, {
-      wx: blockLeftX - 1.05 - afterSeat * 0.12,
+      wx: blockLeftX - 1.24 - afterSeat * 0.12,
       wy: 0.0,
       wz: 0.72,
       facing: 1,
-      lean: lerp(0.22 + activeStrain * 0.44, 0.12 * touchHandU, afterSeat),
-      crouch: activeStrain * 0.22,
+      lean: lerp(0.26 + activeStrain * 0.36, 0.12 * touchHandU, afterSeat),
+      crouch: activeStrain * 0.20,
       stride: 0.48,
       handTarget: leadHand,
       hasHeadcloth: true,

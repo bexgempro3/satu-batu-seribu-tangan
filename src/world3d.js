@@ -127,17 +127,17 @@ function createSkyDome() {
             float star = smoothstep(0.16, 0.015, dist) * twinkle * smoothstep(0.11, 0.36, d.y);
             col += vec3(0.96, 0.95, 1.0) * star * uStarAlpha * 0.92;
           }
-          // Pinpoint Orion's Belt high over the dusk sky
-          vec3 o1 = normalize(vec3(-0.22, 0.38, -0.90));
-          vec3 o2 = normalize(vec3(-0.185, 0.398, -0.90));
-          vec3 o3 = normalize(vec3(-0.15, 0.416, -0.90));
-          float ob = smoothstep(0.999985, 0.999998, dot(d, o1))
-                   + smoothstep(0.999985, 0.999998, dot(d, o2))
-                   + smoothstep(0.999985, 0.999998, dot(d, o3));
-          float obGlow = pow(max(dot(d, o1), 0.0), 4200.0)
-                       + pow(max(dot(d, o2), 0.0), 4200.0)
-                       + pow(max(dot(d, o3), 0.0), 4200.0);
-          col += vec3(1.0, 0.96, 0.88) * (ob * 1.15 + obGlow * 0.45) * uStarAlpha;
+          // Delicate pinpoint Orion's Belt tucked cleanly in upper-right twilight sky well clear of title!
+          vec3 o1 = normalize(vec3(0.46, 0.25, -0.85));
+          vec3 o2 = normalize(vec3(0.49, 0.268, -0.83));
+          vec3 o3 = normalize(vec3(0.52, 0.286, -0.81));
+          float ob = smoothstep(0.999993, 0.999999, dot(d, o1))
+                   + smoothstep(0.999993, 0.999999, dot(d, o2))
+                   + smoothstep(0.999993, 0.999999, dot(d, o3));
+          float obGlow = pow(max(dot(d, o1), 0.0), 16000.0)
+                       + pow(max(dot(d, o2), 0.0), 16000.0)
+                       + pow(max(dot(d, o3), 0.0), 16000.0);
+          col += vec3(1.0, 0.96, 0.88) * (ob * 1.05 + obGlow * 0.35) * uStarAlpha;
         }
 
         gl_FragColor = vec4(col, 1.0);

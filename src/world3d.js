@@ -376,7 +376,7 @@ export function createWorld3D(canvas, textures) {
 
   const sunLight = new THREE.DirectionalLight("#FFD2A0", 2.5);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.mapSize.set(1024, 1024);
   sunLight.shadow.bias = -0.0004;
   sunLight.shadow.normalBias = 0.028;
   sunLight.shadow.camera.near = 1;

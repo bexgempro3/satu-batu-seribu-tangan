@@ -11,6 +11,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install dependencies
         run: npm install
       - name: Build master audio mix (FFmpeg)
@@ -31,12 +33,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install dependencies
         run: npm install
       - name: Cache Playwright browser
@@ -54,7 +58,7 @@ jobs:
       - name: Render chunk ${{ matrix.chunk }}
         run: |
           CHUNK=${{ matrix.chunk }}
-          PER_CHUNK=144
+          PER_CHUNK=108
           START=$((CHUNK * PER_CHUNK))
           END=$(((CHUNK + 1) * PER_CHUNK))
           PAD=$(printf "%02d" "$CHUNK")
@@ -84,6 +88,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:

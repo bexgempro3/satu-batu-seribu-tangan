@@ -1,0 +1,109 @@
+name: Render Final Film
+
+on:
+  workflow_dispatch:
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build master audio mix (FFmpeg)
+        run: bash scripts/build-audio.sh
+      - name: Verify audio mix
+        run: |
+          ffprobe -v error -show_entries format=duration -show_entries stream=sample_rate,channels -of default=noprint_wrappers=1 audio/mix.wav
+      - name: Upload audio bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-bundle
+          path: audio/mix.wav
+          retention-days: 1
+
+  render:
+    needs: bundle
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Cache Playwright browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ hashFiles('package.json') }}
+      - name: Install Chromium headless shell
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright-core install chromium-headless-shell --with-deps
+      - name: Install Chromium OS deps (cache hit)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright-core install-deps chromium-headless-shell
+      - name: Render chunk ${{ matrix.chunk }}
+        run: |
+          CHUNK=${{ matrix.chunk }}
+          PER_CHUNK=144
+          START=$((CHUNK * PER_CHUNK))
+          END=$(((CHUNK + 1) * PER_CHUNK))
+          PAD=$(printf "%02d" "$CHUNK")
+          node scripts/render-chunk.mjs . \
+            --start-frame "$START" \
+            --end-frame "$END" \
+            --fps 24 \
+            --size 1280x720 \
+            --muted \
+            --gl=swangle \
+            --concurrency=2 \
+            --crf 21 \
+            --preset fast \
+            --out "out/chunk_${PAD}.mp4"
+      - name: Upload chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: out/chunk_*.mp4
+          retention-days: 1
+
+  merge:
+    needs: [bundle, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect chunks and audio
+        run: |
+          mkdir -p chunks audio out
+          find artifacts -name "chunk_*.mp4" -exec cp {} chunks/ \;
+          cp artifacts/audio-bundle/mix.wav audio/mix.wav
+          ls -la chunks/
+      - name: Concatenate chunks and mux audio once
+        run: |
+          node scripts/merge-and-mux.mjs \
+            --chunks-dir chunks \
+            --audio audio/mix.wav \
+            --out out/film.mp4 \
+            --lufs -14
+      - name: Upload final film
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-film
+          path: out/film.mp4
+          retention-days: 1

@@ -1,0 +1,11 @@
+{
+  "name": "satu-batu-seribu-tangan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/cinzel": "^5.1.0",
+    "playwright-core": "^1.52.0",
+    "three": "^0.174.0"
+  }
+}

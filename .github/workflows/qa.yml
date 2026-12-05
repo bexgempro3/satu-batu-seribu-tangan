@@ -1,0 +1,53 @@
+name: Look-Dev & Contact Sheet QA
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "lookdev or qa"
+        required: false
+        default: "qa"
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Cache Playwright browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ hashFiles('package.json') }}
+      - name: Install Chromium headless shell
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright-core install chromium-headless-shell --with-deps
+      - name: Install Chromium OS deps (cache hit)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright-core install-deps chromium-headless-shell
+      - name: Render Look-Dev full-res style frames
+        run: |
+          node scripts/still.mjs . 3.8 16.5 28.5 43.0 55.7 68.5 \
+            --size 1280x720 --angle swiftshader --out out/lookdev
+      - name: Render Contact Sheets (6 acts + 2 motion bursts)
+        if: inputs.mode != 'lookdev'
+        run: |
+          node scripts/still.mjs . 2.5 9.8 17.5 29.0 43.5 55.7 61.5 69.5 \
+            --size 1280x720 --scale 0.5 --cols 4 --angle swiftshader --sheet out/qa/contact-scenes.jpg
+          node scripts/still.mjs . --range 27.6:29.6:0.4 \
+            --size 1280x720 --scale 0.5 --cols 3 --angle swiftshader --sheet out/qa/contact-motion-ramp.jpg
+          node scripts/still.mjs . --range 54.4:56.4:0.4 \
+            --size 1280x720 --scale 0.5 --cols 3 --angle swiftshader --sheet out/qa/contact-motion-seat.jpg
+      - name: Upload QA images
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-output
+          path: |
+            out/lookdev/*.jpg
+            out/qa/*.jpg
+          retention-days: 1
